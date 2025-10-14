@@ -1,9 +1,11 @@
 #include "raylib.h"
 #include "mini_physics.h"
+#include "sky.h"
 
 int main() {
     InitWindow(1280, 720, "Raylib Football Physics Mini Engine");
     SetTargetFPS(60);
+    sky _sky;
 
     Camera3D cam = { 0 };
     cam.position = { 0, 8, 16 };
@@ -42,8 +44,9 @@ int main() {
         world.Step(dt);
 
         BeginDrawing();
-        ClearBackground(SKYBLUE);
+        ClearBackground(BLACK);
         BeginMode3D(cam);
+        _sky.draw(cam);
         world.Draw();
         EndMode3D();
         DrawText("WASD to move, SPACE to kick", 20, 20, 20, BLACK);
