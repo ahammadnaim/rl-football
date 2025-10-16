@@ -1,3 +1,4 @@
+#pragma once
 #include "raylib.h"
 #include "rlgl.h"
 
@@ -14,8 +15,7 @@ private:
     Vector3 sunDir;
 
 public:
-    sky(/* args */);
+    sky();
     ~sky();
-    void draw(Camera3D &camera);
+    void draw() const;
 };
-

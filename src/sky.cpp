@@ -1,13 +1,11 @@
 #include "sky.h"
 
-sky::sky(/* args */)
+sky::sky()
 {
-
     cloudShader = LoadShader("src/cloud.vs", "src/cloud.fs");
     timeLoc = GetShaderLocation(cloudShader, "uTime");
     sunLoc = GetShaderLocation(cloudShader, "uSunDir");
 
-    // Skybox mesh (cube)
     cube = GenMeshCube(50.0f, 50.0f, 50.0f);
     skybox = LoadModelFromMesh(cube);
     skybox.materials[0].shader = cloudShader;
@@ -20,7 +18,8 @@ sky::~sky()
     UnloadModel(skybox);
     UnloadShader(cloudShader);
 }
-void sky::draw(Camera3D &camera)
+
+void sky::draw() const
 {
     rlDisableBackfaceCulling();
     rlDisableDepthMask();
