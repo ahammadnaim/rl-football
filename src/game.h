@@ -10,7 +10,6 @@ private:
     sky _sky;
 
     RigidBody ball;
-    RigidBody player;
     RigidBody enemy;
     Team myTeam = Team(BLUE, world, &ball);
 
@@ -27,7 +26,6 @@ private:
 public:
     Game() : world(-9.8f, 0.6f, 0.94f),
              ball({0, 2, 0}, 0.3f, 0.43f, false, WHITE),
-             player({0, 0.5f, 2}, 0.5f, 70.0f, false, BLUE),
              enemy({1, 0.5f, -2}, 0.5f, 70.0f, false, RED)
     {
         cam.position = {0, 8, 16};
@@ -38,7 +36,6 @@ public:
 
         world.AddPlane({0, 1, 0}, 0.0f, GREEN);
         world.AddBody(&ball);
-        world.AddBody(&player);
         world.AddBody(&enemy);
     }
 
@@ -48,17 +45,8 @@ public:
     }
 
     void HandleInput() {
-        Vector3 move = {0};
-        if (IsKeyDown(KEY_W)) move.z -= 1;
-        if (IsKeyDown(KEY_S)) move.z += 1;
-        if (IsKeyDown(KEY_A)) move.x -= 1;
-        if (IsKeyDown(KEY_D)) move.x += 1;
         if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) myTeam.SelectPlayerByMouse(cam);
         
-
-        if (Vector3Length(move) > 0)
-            player.vel = Vector3Scale(Vector3Normalize(move), 5.0f);
-
         if (IsKeyPressed(KEY_SPACE))
             ball.vel = Vector3Add(ball.vel, {0, 3, -6});
     }
@@ -80,8 +68,8 @@ public:
 
     void Update(float dt) {
         HandleInput();
-        world.Step(dt);
         myTeam.Update(dt);
+        world.Step(dt);
 
         CheckGoals();
     }
