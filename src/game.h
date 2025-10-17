@@ -10,7 +10,7 @@ private:
     sky _sky;
 
     RigidBody ball;
-    RigidBody enemy;
+    Team enemyTeam = Team(RED, world, &ball, true);
     Team myTeam = Team(BLUE, world, &ball);
 
 
@@ -25,8 +25,7 @@ private:
 
 public:
     Game() : world(-9.8f, 0.6f, 0.94f),
-             ball({0, 2, 0}, 0.3f, 0.43f, false, WHITE),
-             enemy({1, 0.5f, -2}, 0.5f, 70.0f, false, RED)
+             ball({0, 2, 0}, 0.3f, 0.43f, false, WHITE)
     {
         cam.position = {0, 8, 16};
         cam.target = {0, 0, 0};
@@ -36,7 +35,6 @@ public:
 
         world.AddPlane({0, 1, 0}, 0.0f, GREEN);
         world.AddBody(&ball);
-        world.AddBody(&enemy);
     }
 
     void ResetBall() {
@@ -69,6 +67,7 @@ public:
     void Update(float dt) {
         HandleInput();
         myTeam.Update(dt);
+        enemyTeam.Update(dt);
         world.Step(dt);
 
         CheckGoals();

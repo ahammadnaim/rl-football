@@ -58,11 +58,13 @@ class Team
 public:
     RigidBody* players[11];
     Controller *activeController = nullptr;
-    int selectedIndex = 0; // which player is controlled
+    int selectedIndex = 0;
     Color teamColor;
+    bool isAI = false;
 
-    Team(Color c, PhysicsWorld &world, RigidBody *ball) : teamColor(c)
+    Team(Color c, PhysicsWorld &world, RigidBody *ball, bool _isAI=false) : teamColor(c)
     {
+        isAI=_isAI;
         for (int i = 0; i < 11; i++)
         {
             Vector3 pos = {i - 5.0f, 0.5f, 0}; // spread on X axis
@@ -70,14 +72,11 @@ public:
             players[i]=p;
             world.AddBody(p);
         }
-
-        // Default active controller
-        activeController = new PlayerController();
-/* 
-        // Assign AI to others
-        aiControllers.reserve(11);
-        for (int i = 0; i < 11; i++)
-            aiControllers.push_back(new AIController(ball)); */
+        if (!isAI) activeController = new PlayerController();
+        else {
+            for (int i = 0; i < 11; i++)
+                aiControllers[i]=(new AIController(ball));
+        }
     }
 
     ~Team()
@@ -98,7 +97,7 @@ public:
             Vector2 screenPos = GetWorldToScreen(players[i]->pos, cam);
             float dist = Vector2Distance(screenPos, mouse);
             if (dist < 30 && dist < closestDist)
-            { // 30 px selection radius
+            {
                 closestDist = dist;
                 closestIndex = i;
             }
@@ -112,7 +111,9 @@ public:
     {
         for (int i = 0; i < 11; i++)
         {
-            if (i == selectedIndex)
+            if (isAI)
+                aiControllers[i]->Update(players[i], dt);
+            else if (i == selectedIndex)
                 activeController->Update(players[i], dt);
         }
     }
@@ -124,5 +125,5 @@ public:
     }
 
 private:
-    std::vector<AIController *> aiControllers;
+    AIController * aiControllers[11];
 };
