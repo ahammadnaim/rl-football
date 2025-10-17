@@ -1,6 +1,7 @@
 #pragma once
 #include "sky.h"
 #include "mini_physics.h"
+#include "controller.h"
 
 class Game {
 private:
@@ -11,6 +12,9 @@ private:
     RigidBody ball;
     RigidBody player;
     RigidBody enemy;
+    Team myTeam = Team(BLUE, world, &ball);
+
+
 
     // Goals
     Vector3 goalLeftCenter{0, 1.5f, -10};
@@ -49,6 +53,8 @@ public:
         if (IsKeyDown(KEY_S)) move.z += 1;
         if (IsKeyDown(KEY_A)) move.x -= 1;
         if (IsKeyDown(KEY_D)) move.x += 1;
+        if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) myTeam.SelectPlayerByMouse(cam);
+        
 
         if (Vector3Length(move) > 0)
             player.vel = Vector3Scale(Vector3Normalize(move), 5.0f);
@@ -75,6 +81,8 @@ public:
     void Update(float dt) {
         HandleInput();
         world.Step(dt);
+        myTeam.Update(dt);
+
         CheckGoals();
     }
 
@@ -97,6 +105,7 @@ public:
         world.Draw();
         DrawGoal(goalLeftCenter, RED);
         DrawGoal(goalRightCenter, BLUE);
+        myTeam.DrawSelection(cam);
         EndMode3D();
 
         DrawText(TextFormat("Player: %d   Enemy: %d", scorePlayer, scoreEnemy),
