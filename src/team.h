@@ -54,10 +54,10 @@ public:
         else {
             for (int i = 0; i < 11; i++)
                 aiControllers[i]=(new AIController(ball));
-        }
+        }        
     }
 
-    ~Team() {
+    ~Team() {       
         for (int i = 0; i < 11; i++) {
             world->removeBody(players[i].actor);
         }
@@ -92,15 +92,38 @@ public:
         {
             if (!players[i].actor) continue;
             if (isAI) 
-                aiControllers[i]->Update(players[i].actor, dt);
+                aiControllers[i]->Update(&players[i], dt);
             else if (i == selectedIndex && activeController)
-                activeController->Update(players[i].actor, dt);
+                activeController->Update(&players[i], dt);
         }
     }
 
-void DrawSelection(const Camera3D &cam) const
+void DrawSelection(Camera3D &cam)
 {
     if (!players[selectedIndex].actor) return;
+
+    // Update camera to follow selected player in 3rd person
+    if (players[selectedIndex].actor) {
+        Vector3 targetPos = players[selectedIndex].actor->pos;
+        Vector3 cameraOffset = {-5.0f, 3.0f, 0.0f}; // Behind and above player
+        
+        // Get mouse movement for rotation
+        Vector2 mouseDelta = GetMouseDelta();
+        float sensitivity = 0.003f;
+        
+        // Rotate offset based on player's facing direction
+        float anglex = mouseDelta.x * sensitivity;
+        float angley = mouseDelta.y * sensitivity;
+        Vector3 rotatedOffset = {
+            cameraOffset.x * cosf(anglex) - cameraOffset.z * sinf(anglex),
+            cameraOffset.y,
+            cameraOffset.x * sinf(angley) + cameraOffset.z * cosf(angley)
+        };
+        
+        // Set camera position and target
+        cam.position = Vector3Add(targetPos, rotatedOffset);
+        cam.target = targetPos;
+    }
 
     Vector3 pos = players[selectedIndex].actor->pos;
     DrawCircle3D(pos, players[selectedIndex].actor->radius + 0.1f, {0, 1, 0}, 360, WHITE);
@@ -110,7 +133,24 @@ void DrawSelection(const Camera3D &cam) const
     {
         if (!players[i].actor) continue;
         Vector2 screenPos = GetWorldToScreen(players[i].actor->pos, cam);
-        DrawText3D(players[i].getName().c_str(), players[i].actor->pos, 0.3f, 1.0f, 1.0f, false, WHITE);
+        // position slightly above the player's head
+        Vector3 labelWorld = players[i].actor->pos;
+        labelWorld.y += players[i].actor->radius + 0.35f;
+
+        // project to screen (billboard facing camera)
+        Vector2 screenPos = GetWorldToScreen(labelWorld, cam);
+
+        // skip if off-screen
+        int sw = GetScreenWidth(), sh = GetScreenHeight();
+        if (screenPos.x < -50 || screenPos.x > sw + 50 || screenPos.y < -50 || screenPos.y > sh + 50) continue;
+
+        const std::string &name = players[i].getName();
+        Font font = GetFontDefault();
+        float fontSize = 12.0f;
+        Vector2 textSize = MeasureTextEx(font, name.c_str(), fontSize, 1.0f);
+        Vector2 textPos = { screenPos.x - textSize.x * 0.5f, screenPos.y - textSize.y * 0.5f };
+
+        DrawTextEx(font, name.c_str(), textPos, fontSize, 1.0f, WHITE);
     }
 }
 

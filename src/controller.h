@@ -7,13 +7,13 @@
 class Controller
 {
 public:
-    virtual void Update(RigidBody *player, float dt) = 0;
+    virtual void Update(Player *player, float dt) = 0;
 };
 
 class PlayerController : public Controller
 {
 public:
-    void Update(RigidBody *player, float dt) override
+    void Update(Player *player, float dt) override
     {
         Vector3 move = {0, 0, 0};
         if (IsKeyDown(KEY_W))
@@ -26,9 +26,9 @@ public:
             move.x += 1;
 
         if (Vector3Length(move) > 0)
-            player->vel = Vector3Scale(Vector3Normalize(move), 5.0f);
+            player->actor->vel = Vector3Scale(Vector3Normalize(move), 5.0f);
 
         if (IsKeyPressed(KEY_SPACE))
-            player->vel = Vector3Add(player->vel, {0, 3, -6}); // kick example
+            player->actor->vel = Vector3Add(player->actor->vel, {0, 3, -6}); // kick example
     }
 };

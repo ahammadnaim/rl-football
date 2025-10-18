@@ -1,6 +1,7 @@
 #pragma once
 #include "controller.h"
 #include "player.h"
+#include "util.h"
 
 class AIController : public Controller
 {
@@ -11,7 +12,7 @@ public:
 
     // Note: Update signature now accepts goal posts (left/right centers and size).
     // If you need to keep the original Controller::Update override, adjust base class accordingly.
-    void Update(Player *player, float dt, const Vector3 &goalLeftCenter, const Vector3 &goalRightCenter, float goalWidth, float goalHeight)
+    void Update(Player *player, float dt)
     {
         if (!ball || !player)
             return;
@@ -21,7 +22,7 @@ public:
         auto dist = [](const Vector3 &a, const Vector3 &b) { return Vector3Length(Vector3Subtract(a, b)); };
 
         // Role-based preferred target relative to ball and player
-        Vector3 toBall = Vector3Subtract(ball->pos, player->pos); // from player to ball
+        Vector3 toBall = Vector3Subtract(ball->pos, player->actor->pos); // from player to ball
         Vector3 dirToBall = Vector3Length(toBall) > 0.0001f ? Vector3Normalize(toBall) : Vector3{0, 0, 0};
 
         Vector3 prefTarget = ball->pos;
@@ -47,7 +48,7 @@ public:
             prefTarget = ball->pos;
             break;
         }
-        prefTarget.y = player->pos.y; // remain on same height level
+        prefTarget.y = player->actor->pos.y; // remain on same height level
 
         // Determine opponent goal based on ball position (common heuristic)
         Vector3 opponentGoal = (ball->pos.z < 0.0f) ? goalRightCenter : goalLeftCenter;
@@ -70,7 +71,7 @@ public:
             // - movement cost from current pos (prefer closer moves)
             float dPref = dist(candidate, prefTarget);
             float dBall = dist(candidate, ball->pos);
-            float dMove = dist(candidate, player->pos);
+            float dMove = dist(candidate, player->actor->pos);
 
             // Role-weighting
             float wPref = 1.0f, wBall = 1.0f, wMove = 0.5f;
@@ -206,7 +207,7 @@ public:
         Vector3 target = foods[best];
 
         // If attacker is close to ball and in reasonable position, attempt a shot towards opponent goal
-        float dToBall = dist(player->pos, ball->pos);
+        float dToBall = dist(player->actor->pos, ball->pos);
         float dBallToGoal = dist(ball->pos, opponentGoal);
         bool inShootingRange = (dToBall < 2.0f && dBallToGoal > 1.0f);
 
@@ -214,8 +215,8 @@ public:
         {
             // Move onto the ball, then apply a kick impulse toward the opponent goal
             // First set player's desired velocity to approach the ball
-            Vector3 toBallDir = Vector3Normalize(Vector3Subtract(ball->pos, player->pos));
-            player->vel = Vector3Scale(toBallDir, 6.0f);
+            Vector3 toBallDir = Vector3Normalize(Vector3Subtract(ball->pos, player->actor->pos));
+            player->actor->vel = Vector3Scale(toBallDir, 6.0f);
 
             // If very close, "kick" the ball towards the goal
             if (dToBall < 0.9f)
@@ -247,17 +248,17 @@ public:
         default: maxSpeed = 4.0f; break;
         }
 
-        Vector3 toTarget = Vector3Subtract(target, player->pos);
+        Vector3 toTarget = Vector3Subtract(target, player->actor->pos);
         toTarget.y = 0;
         float d = Vector3Length(toTarget);
         if (d > 0.2f)
         {
             Vector3 dir = Vector3Normalize(toTarget);
-            player->vel = Vector3Scale(dir, maxSpeed);
+            player->actor->vel = Vector3Scale(dir, maxSpeed);
         }
         else
         {
-            player->vel = {0, 0, 0};
+            player->actor->vel = {0, 0, 0};
         }
     }
 };

@@ -3,6 +3,7 @@
 #include "mini_physics.h"
 #include "team.h"
 #include "menu.h"
+#include "LeagueManagerMenu.h"
 
 class Game
 {
@@ -27,11 +28,6 @@ private:
     bool matchEnded = false;
     std::string matchWinner;              // "Player", "Enemy" or "Draw"
 
-    // Goals
-    Vector3 goalLeftCenter{0, 1.5f, -10};
-    Vector3 goalRightCenter{0, 1.5f, 10};
-    float goalWidth = 3.0f;
-    float goalHeight = 2.5f;
     int scorePlayer = 0;
     int scoreEnemy = 0;
 
@@ -107,9 +103,6 @@ public:
     {
         if (IsMouseButtonDown(MOUSE_BUTTON_LEFT) && !matchEnded && !isSelectingTeams && !isManagingLeague)
             myTeam.SelectPlayerByMouse(cam);
-
-        if (IsKeyPressed(KEY_SPACE) && matchActive)
-            ball.vel = Vector3Add(ball.vel, {0, 3, -6});
 
         // Restart match after it ended
         if (matchEnded && IsKeyPressed(KEY_R))

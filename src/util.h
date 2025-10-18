@@ -109,3 +109,8 @@ static void DrawText3D(const char *text, Vector3 position, float fontSize, float
         i += codepointByteCount;   // Move text bytes counter to next codepoint
     }
 }
+
+Vector3 goalLeftCenter{0, 1.5f, -10};
+Vector3 goalRightCenter{0, 1.5f, 10};
+float goalWidth = 3.0f;
+float goalHeight = 2.5f;

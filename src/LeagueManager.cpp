@@ -404,6 +404,7 @@ void showFooter() {
 void loadplayerNames(ifstream& pFile) {
     string name;
     while (getline(pFile, name)) {
-        players.emplace_back(name); 
+        if (!name.empty() && name.back() == '\r') name.pop_back();
+        players.emplace_back(name);
     }
 }
