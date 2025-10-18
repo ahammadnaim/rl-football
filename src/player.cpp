@@ -1,0 +1,44 @@
+#include "LeagueManager.h"
+
+Player::Player() {}
+Player::Player(string pName) : name(pName){}
+Player::Player(string pName, Position pos, Club* cl) : name(pName), position(pos), club(cl) {
+    club->addPlayer(this);
+}
+Player::~Player() {}
+
+string Player::getName() {
+    return name;
+}
+
+Position Player::getPosition() {
+    return position;
+}
+
+string Player::getPositionString() {
+    switch(position) {
+    case GK:
+        return "GK";
+    case DEF:
+        return "DEF";
+    case MID:
+        return "MID";
+    case FW:
+        return "FW";
+    default:
+        return "";
+    }
+}
+
+Club* Player::getClub() {
+    return club;
+}
+
+double Player::getRating() {
+    return avgRating;
+}
+
+void Player::updateRating(double rating, int matchesPlayed) {
+    if (matchesPlayed == 0) return;
+    avgRating = ((avgRating * (matchesPlayed - 1)) + rating) / (double)matchesPlayed;
+}
