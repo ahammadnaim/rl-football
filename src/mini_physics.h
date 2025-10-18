@@ -3,6 +3,7 @@
 #include "raylib.h"
 #include "raymath.h"
 #include <vector>
+#include <algorithm>
 
 class RigidBody {
 public:
@@ -42,7 +43,11 @@ public:
     PhysicsWorld(float g = -9.8f, float e = 0.5f, float f = 0.95f)
         : gravity(g), restitution(e), friction(f) {}
 
-    void AddBody(RigidBody* body) { bodies.push_back(body); }
+    void AddBody(RigidBody* body) {bodies.push_back(body);}
+
+    void removeBody(RigidBody* body) {
+        bodies.erase(std::remove(bodies.begin(), bodies.end(), body), bodies.end());
+    }
 
     void AddPlane(Vector3 normal, float offset, Color color = GREEN) {
         planes.emplace_back(normal, offset, color);

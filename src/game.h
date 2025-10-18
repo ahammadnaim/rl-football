@@ -12,8 +12,8 @@ private:
     sky _sky;
 
     RigidBody ball;
-    Team enemyTeam = Team(RED, world, &ball, true);
-    Team myTeam = Team(BLUE, world, &ball);
+    Team enemyTeam = Team(RED, &world, &ball, true);
+    Team myTeam = Team(BLUE, &world, &ball);
     TeamSelectionMenu *teamSelection = nullptr;
     bool isSelectingTeams = true;
 
@@ -75,8 +75,8 @@ public:
     void Update(float dt)
     {
         HandleInput();
-        myTeam.Update(dt);
-        enemyTeam.Update(dt);
+            myTeam.Update(dt);
+            enemyTeam.Update(dt);
         world.Step(dt);
         if (isSelectingTeams)
         {
@@ -91,8 +91,8 @@ public:
                 std::vector<Player *> team2Players = teamSelection->GetTeam2Players();
 
                 // Initialize your teams with selected players
-                myTeam = Team(BLUE, world, &ball, team1Players, false);
-                enemyTeam = Team(RED, world, &ball, team2Players, true);
+                myTeam = Team(BLUE, &world, &ball, team1Players, false);
+                enemyTeam = Team(RED, &world, &ball, team2Players, true);
 
                 delete teamSelection;
                 teamSelection = nullptr;

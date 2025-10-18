@@ -4,18 +4,22 @@
 
 class TeamSelectionMenu {
 private:
-    std::vector<Player>& availablePlayers;
+    std::vector<Player*> availablePlayers;
     std::vector<Player*> selectedTeam1;
     std::vector<Player*> selectedTeam2;
     bool isTeam1Selection = true;
     int scrollOffset = 0;
-    const int PLAYERS_PER_PAGE = 15;
+    const int PLAYERS_PER_PAGE = 14;
     Rectangle listArea = {50, 100, 400, 500};
     Rectangle selectedArea = {500, 100, 400, 500};
 
 public:
     bool teamselectiondone=false;
-    TeamSelectionMenu(std::vector<Player>& players) : availablePlayers(players) {}
+    TeamSelectionMenu(std::vector<Player> &players) {
+        for (auto& p : players) {
+            availablePlayers.push_back(&p);
+        }
+    }
 
     void DrawSelectionMenu() {
 
@@ -36,16 +40,16 @@ public:
                     DrawRectangleRec(playerRect, GRAY);
                     if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
                         if (isTeam1Selection && selectedTeam1.size() < 11) {
-                            selectedTeam1.push_back(&availablePlayers[i]);
+                            selectedTeam1.push_back(availablePlayers[i]);
                             availablePlayers.erase(availablePlayers.begin() + i);
                         } else if (!isTeam1Selection && selectedTeam2.size() < 11) {
-                            selectedTeam2.push_back(&availablePlayers[i]);
+                            selectedTeam2.push_back(availablePlayers[i]);
                             availablePlayers.erase(availablePlayers.begin() + i);
                         }
                     }
                 }
 
-                DrawText(availablePlayers[i].getName().c_str(), 
+                DrawText(availablePlayers[i]->getName().c_str(), 
                         playerRect.x + 5, y + 5, 20, BLACK);
                 y += 35;
             }
@@ -78,7 +82,7 @@ public:
         // Draw controls
         if (currentTeam.size() == 11) {
             if (isTeam1Selection) {
-                if (DrawButton({900, 600, 200, 40}, "Continue to Team 2")) {
+                if (DrawButton({900, 600, 250, 40}, "Continue to Team 2")) {
                     isTeam1Selection = false;
                 }
             } else {

@@ -5,9 +5,8 @@ Player::Player(string pName) : name(pName){}
 Player::Player(string pName, Position pos, Club* cl) : name(pName), position(pos), club(cl) {
     club->addPlayer(this);
 }
-Player::~Player() {}
 
-string Player::getName() {
+string Player::getName() const{
     return name;
 }
 

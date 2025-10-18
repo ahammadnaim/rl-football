@@ -21,9 +21,8 @@ public:
     Player();
     Player(string);
     Player(string, Position, Club*);
-    ~Player();
 
-    string getName();
+    string getName() const;
     Position getPosition();
     string getPositionString();
     Club* getClub();
