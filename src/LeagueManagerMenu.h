@@ -226,6 +226,8 @@ public:
         }
     }
 
+    bool done() const { return !isRunning; }
+
 private:
 
     void HandleNewLeague()
@@ -522,7 +524,7 @@ private:
         DrawText("Press any key to continue...", 50, 100, 20, BLACK);
         EndDrawing();
 
-        while (!IsKeyPressed(KEY_ANY))
+        while (IsKeyPressed(KEY_NULL))
         {
             // Wait for user input
         }

@@ -73,7 +73,7 @@ League::~League() {
     for (Match* m : matches) delete m;
 }
 
-string League::getName() {
+string League::getName() const{
     return name;
 }
 
@@ -114,7 +114,7 @@ void generateFixture(League& league) {
     }
 }
 
-void enterMatch(League& league, bool showResult = true) {
+void enterMatch(League& league) {
     if (league.nextMatchIndex >= league.matches.size()) {
         cout << "\n\tSeason completed\n";
         return;
@@ -130,12 +130,10 @@ void enterMatch(League& league, bool showResult = true) {
     match->getClub1()->updateClubStats(s1, s2);
     match->getClub2()->updateClubStats(s2, s1);
 
-    if (showResult) {
         showHeader("Full time");
         cout << "\n\t" << string(13, ' ');
         match->showMatchResult();
         cout << "\n";
-    }
 }
 
 void completeSeason(League& league) {
@@ -145,7 +143,7 @@ void completeSeason(League& league) {
     }
 
     while (league.nextMatchIndex < league.matches.size()) {
-        enterMatch(league, false);
+        enterMatch(league);
     }
 
     cout << "\n\tSeason completed\n";

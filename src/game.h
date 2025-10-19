@@ -22,8 +22,9 @@ private:
     float matchTimeLeft = 90.0f;          // seconds
     int matchDurationSeconds = 90;        // default match length
     int winningScore = 5;                 // immediate win condition
-    bool isSelectingTeams = true;
+    bool isSelectingTeams = false;
     bool isManagingLeague = true;
+    bool isSelectingClub = true;
     bool matchActive = false;
     bool matchEnded = false;
     std::string matchWinner;              // "Player", "Enemy" or "Draw"
@@ -46,9 +47,7 @@ public:
 
         // --- Field boundaries ---
         // Adjust these to match your field size
-        const float fieldHalfWidth = 8.0f;   // x +/- bounds
-        const float fieldHalfLength = 12.0f; // z +/- bounds
-        const Color wallColor = DARKGRAY;
+
 
         // Left wall  (x = -fieldHalfWidth)
         world.AddPlane({ 1, 0, 0 }, fieldHalfWidth, wallColor);
@@ -59,18 +58,6 @@ public:
         // Front wall (z = +fieldHalfLength)
         world.AddPlane({ 0, 0, -1 }, fieldHalfLength, wallColor);
 
-        // Safety: if the ball ever goes clearly outside the field, reset it to center.
-        // (This uses a post-step callback on PhysicsWorld; rename/adapt if your API differs.)
-        world.AddPostStepCallback([this]()
-        {
-            const float oobMargin = 1.0f; // allow small overlap before resetting
-            if (fabs(ball.pos.x) > fieldHalfWidth + oobMargin ||
-            fabs(ball.pos.z) > fieldHalfLength + oobMargin ||
-            ball.pos.y < -5.0f) // fell through the world
-            {
-            ResetBall();
-            }
-        });
     }
 
     void ResetBall()
@@ -143,22 +130,14 @@ public:
     {
         HandleInput();
 
-        // League manager stage (before team selection)
         if (isManagingLeague)
         {
             if (leagueManager == nullptr)
             {
                 leagueManager = new LeagueManagerMenu(); // construct as appropriate
             }
-            // Assume LeagueManagerMenu exposes "done" flag and possibly selected settings
-            if (leagueManager->done)
+            if (leagueManager->done())
             {
-                // Optionally read league settings (match duration, winning score)
-                matchDurationSeconds = leagueManager->GetMatchDurationSeconds();
-                winningScore = leagueManager->GetWinningScore();
-
-                delete leagueManager;
-                leagueManager = nullptr;
                 isManagingLeague = false;
                 isSelectingTeams = true;
             }
@@ -207,6 +186,13 @@ public:
         myTeam.Update(dt);
         enemyTeam.Update(dt);
         world.Step(dt);
+        const float oobMargin = 1.0f; // allow small overlap before resetting
+        if (fabs(ball.pos.x) > fieldHalfWidth + oobMargin ||
+        fabs(ball.pos.z) > fieldHalfLength + oobMargin ||
+        ball.pos.y < -5.0f) 
+        {
+            ResetBall();
+        }
 
         CheckGoals();
     }
@@ -238,7 +224,7 @@ public:
         // Draw league manager or team selection UI if active
         if (isManagingLeague)
         {
-            leagueManager ? leagueManager->DrawMenu() : void();
+            leagueManager ? leagueManager->ShowMainMenu() : void();
         }
         else if (isSelectingTeams)
         {

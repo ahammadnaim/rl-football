@@ -98,8 +98,8 @@ public:
         }
     }
 
-void DrawSelection(Camera3D &cam)
-{
+void UpdateCamera(Camera3D &cam) {
+    if(isAI) return; // No camera update for AI teams
     if (!players[selectedIndex].actor) return;
 
     // Update camera to follow selected player in 3rd person
@@ -124,6 +124,10 @@ void DrawSelection(Camera3D &cam)
         cam.position = Vector3Add(targetPos, rotatedOffset);
         cam.target = targetPos;
     }
+}
+void DrawSelection(const Camera3D &cam) const
+{
+
 
     Vector3 pos = players[selectedIndex].actor->pos;
     DrawCircle3D(pos, players[selectedIndex].actor->radius + 0.1f, {0, 1, 0}, 360, WHITE);
@@ -138,7 +142,7 @@ void DrawSelection(Camera3D &cam)
         labelWorld.y += players[i].actor->radius + 0.35f;
 
         // project to screen (billboard facing camera)
-        Vector2 screenPos = GetWorldToScreen(labelWorld, cam);
+        Vector2 screenPos2 = GetWorldToScreen(labelWorld, cam);
 
         // skip if off-screen
         int sw = GetScreenWidth(), sh = GetScreenHeight();

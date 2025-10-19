@@ -13,7 +13,6 @@ static const int SAMPLE_RATE = 44100;
 static const int CHANNELS = 1; // mono
 static const int SAMPLE_SIZE_BITS = 16;
 
-static SoundData bgSound = { 0 }; // placeholder for older raylib versions; we'll use Sound type below
 static Sound bg = { 0 };
 static Sound sndGoal = { 0 };
 static Sound sndWin = { 0 };
@@ -38,7 +37,6 @@ static Sound CreateSoundFromSamples(const std::vector<short>& samples) {
 
     Wave wave = { 0 };
     wave.data = raw;
-    wave.sampleCount = (unsigned int)sampleCount;
     wave.sampleRate = SAMPLE_RATE;
     wave.sampleSize = SAMPLE_SIZE_BITS;
     wave.channels = CHANNELS;

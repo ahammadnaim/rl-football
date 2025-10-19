@@ -32,7 +32,7 @@ public:
     League(string);
     ~League();
 
-    string getName();
+    string getName() const;
     void addClub(Club*);
     void addMatch(Match*);
     void addPlayer(Player*);
@@ -40,7 +40,7 @@ public:
     void draw();
 
     friend void generateFixture(League&);
-    friend void enterMatch(League&, bool);
+    friend void enterMatch(League&);
     friend void completeSeason(League&);
     friend void showMatchHistory(League&);
     friend void showStandings(League&);
