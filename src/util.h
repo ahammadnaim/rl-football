@@ -1,6 +1,7 @@
 #pragma once
 #include "raylib.h"
 #include "rlgl.h"
+
 static void DrawTextCodepoint3D(Font font, int codepoint, Vector3 position, float fontSize, bool backface, Color tint)
 {
     // Character index position in sprite font

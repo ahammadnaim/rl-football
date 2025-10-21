@@ -36,18 +36,18 @@ private:
     float restitution = 0.5f; // bounce
     float friction = 0.95f;   // ground friction
 
-    std::vector<RigidBody*> bodies;
     std::vector<Plane> planes;
 
 public:
+    RigidBody bodies[23];
     PhysicsWorld(float g = -9.8f, float e = 0.5f, float f = 0.95f)
-        : gravity(g), restitution(e), friction(f) {}
+        : gravity(g), restitution(e), friction(f) {
+            for (int i = 0; i < 23; i++)
+            {
+                bodies[i] = RigidBody();
+            }
+        }
 
-    void AddBody(RigidBody* body) {bodies.push_back(body);}
-
-    void removeBody(RigidBody* body) {
-        bodies.erase(std::remove(bodies.begin(), bodies.end(), body), bodies.end());
-    }
 
     void AddPlane(Vector3 normal, float offset, Color color = GREEN) {
         planes.emplace_back(normal, offset, color);
@@ -55,70 +55,70 @@ public:
 
     void Step(float dt) {
         // Integrate bodies
-        for (auto* b : bodies) {
-            if (b->isStatic) continue;
+        for (auto b : bodies) {
+            if (b.isStatic) continue;
 
             // Apply gravity
-            b->vel.y += gravity * dt;
+            b.vel.y += gravity * dt;
 
             // Integrate position
-            b->pos = Vector3Add(b->pos, Vector3Scale(b->vel, dt));
+            b.pos = Vector3Add(b.pos, Vector3Scale(b.vel, dt));
 
             // Collisions with planes
             for (auto& pl : planes) {
-                float dist = Vector3DotProduct(pl.normal, b->pos) + pl.offset;
-                if (dist < b->radius) {
+                float dist = Vector3DotProduct(pl.normal, b.pos) + pl.offset;
+                if (dist < b.radius) {
                     // Push out
-                    b->pos = Vector3Add(b->pos, Vector3Scale(pl.normal, b->radius - dist));
+                    b.pos = Vector3Add(b.pos, Vector3Scale(pl.normal, b.radius - dist));
 
                     // Reflect velocity
-                    float vn = Vector3DotProduct(b->vel, pl.normal);
+                    float vn = Vector3DotProduct(b.vel, pl.normal);
                     if (vn < 0)
-                        b->vel = Vector3Subtract(b->vel, Vector3Scale(pl.normal, (1.0f + restitution) * vn));
+                        b.vel = Vector3Subtract(b.vel, Vector3Scale(pl.normal, (1.0f + restitution) * vn));
 
                     // Ground friction
-                    b->vel.x *= friction;
-                    b->vel.z *= friction;
+                    b.vel.x *= friction;
+                    b.vel.z *= friction;
                 }
             }
         }
 
         // Sphere–sphere collisions
-        for (size_t i = 0; i < bodies.size(); i++) {
-            for (size_t j = i + 1; j < bodies.size(); j++) {
-                RigidBody* a = bodies[i];
-                RigidBody* b = bodies[j];
-                if (a->isStatic && b->isStatic) continue;
+        for (size_t i = 0; i < 23; i++) {
+            for (size_t j = i + 1; j < 23; j++) {
+                RigidBody a = bodies[i];
+                RigidBody b = bodies[j];
+                if (a.isStatic && b.isStatic) continue;
 
-                Vector3 delta = Vector3Subtract(b->pos, a->pos);
+                Vector3 delta = Vector3Subtract(b.pos, a.pos);
                 float dist = Vector3Length(delta);
-                float minDist = a->radius + b->radius;
+                float minDist = a.radius + b.radius;
 
                 if (dist < minDist && dist > 0.0f) {
                     Vector3 n = Vector3Scale(delta, 1.0f / dist);
                     float overlap = minDist - dist;
 
                     // Separate bodies
-                    if (!a->isStatic)
-                        a->pos = Vector3Subtract(a->pos, Vector3Scale(n, overlap * 0.5f));
-                    if (!b->isStatic)
-                        b->pos = Vector3Add(b->pos, Vector3Scale(n, overlap * 0.5f));
+                    if (!a.isStatic)
+                        a.pos = Vector3Subtract(a.pos, Vector3Scale(n, overlap * 0.5f));
+                    if (!b.isStatic)
+                        b.pos = Vector3Add(b.pos, Vector3Scale(n, overlap * 0.5f));
 
                     // Normal velocity component
-                    float vA = Vector3DotProduct(a->vel, n);
-                    float vB = Vector3DotProduct(b->vel, n);
+                    float vA = Vector3DotProduct(a.vel, n);
+                    float vB = Vector3DotProduct(b.vel, n);
                     float relVel = vB - vA;
 
                     // Impulse
                     if (relVel < 0) {
                         float e = restitution;
-                        float jImpulse = -(1 + e) * relVel / (1 / a->mass + 1 / b->mass);
+                        float jImpulse = -(1 + e) * relVel / (1 / a.mass + 1 / b.mass);
 
                         Vector3 impulse = Vector3Scale(n, jImpulse);
-                        if (!a->isStatic)
-                            a->vel = Vector3Subtract(a->vel, Vector3Scale(impulse, 1 / a->mass));
-                        if (!b->isStatic)
-                            b->vel = Vector3Add(b->vel, Vector3Scale(impulse, 1 / b->mass));
+                        if (!a.isStatic)
+                            a.vel = Vector3Subtract(a.vel, Vector3Scale(impulse, 1 / a.mass));
+                        if (!b.isStatic)
+                            b.vel = Vector3Add(b.vel, Vector3Scale(impulse, 1 / b.mass));
                     }
                 }
             }
@@ -129,7 +129,7 @@ public:
         for (auto& pl : planes)
             DrawPlane(Vector3Scale(pl.normal, -pl.offset), {50, 50}, pl.color);
 
-        for (auto* b : bodies)
-            DrawSphere(b->pos, b->radius, b->color);
+        for (auto b : bodies)
+            DrawSphere(b.pos, b.radius, b.color);
     }
 };

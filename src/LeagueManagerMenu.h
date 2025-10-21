@@ -131,6 +131,7 @@ public:
         players.reserve(2200);
     }
 
+
     void ShowMainMenu()
     {
         while (isRunning && !WindowShouldClose())
@@ -139,11 +140,11 @@ public:
             ClearBackground(RAYWHITE);
 
             DrawText("Main Menu", 50, 50, 30, BLACK);
-            Rectangle newLeagueButton = {50, 150, 200, 30};
-            Rectangle loadLeagueButton = {50, 200, 200, 30};
-            Rectangle saveAllButton = {50, 250, 200, 30};
-            Rectangle loadFromDiskButton = {50, 300, 200, 30};
-            Rectangle exitButton = {50, 350, 200, 30};
+            Rectangle newLeagueButton = {50, 150, 300, 30};
+            Rectangle loadLeagueButton = {50, 200, 300, 30};
+            Rectangle saveAllButton = {50, 250, 300, 30};
+            Rectangle loadFromDiskButton = {50, 300, 300, 30};
+            Rectangle exitButton = {50, 350, 300, 30};
 
             DrawRectangleRec(newLeagueButton, LIGHTGRAY);
             DrawRectangleRec(loadLeagueButton, LIGHTGRAY);
@@ -155,7 +156,7 @@ public:
             DrawText("2. Load League (in-memory)", 50, 200, 20, BLACK);
             DrawText("3. Save All Leagues to Disk", 50, 250, 20, BLACK);
             DrawText("4. Load Leagues from Disk", 50, 300, 20, BLACK);
-            DrawText("5. Exit", 50, 350, 20, BLACK);
+            DrawText("5. Back to game", 50, 350, 20, BLACK);
 
             if (IsKeyPressed(KEY_ONE))
             {

@@ -23,10 +23,19 @@ public:
                 players[i] = Player();
             else
                 players[i] = *teamPlayers[i];
-            Vector3 pos = {i - 5.0f, 0.5f, 0}; // spread on X axis
-            RigidBody *p = new RigidBody(pos, 0.5f, 70.0f, false, teamColor);
-            players[i].actor = p;
-            world->AddBody(p);
+            Vector3 pos = {i - 5.0f, 1.0f, 0}; // spread on X axis
+            if(isAI) pos.z *= -1.0f; // mirror for AI team
+/*             if(!isAI && i == 0) pos.z = -5.0f; // goalkeeper back
+            else if(!isAI && (i == 3 || i ==4)) pos.z = -2.0f; // defenders back
+            else if(isAI && i == 0) pos.z = 5.0f; // AI goalkeeper back
+            else if(isAI && (i ==3 || i ==4)) pos.z = 2.0f; // AI defenders back */
+            if(!isAI) {
+                world->bodies[i+1] = RigidBody(pos, 0.5f, 70.0f, false, teamColor);
+                players[i].actor = &world->bodies[i+1];
+            } else {
+                world->bodies[i+12] = RigidBody(pos, 0.5f, 70.0f, false, teamColor);
+                players[i].actor = &world->bodies[i+12];
+            }
         }
 
         if (!isAI) {
@@ -45,10 +54,15 @@ public:
         for (int i = 0; i < 11; i++)
         {
             players[i] = Player();
-            Vector3 pos = {i - 5.0f, 0.5f, 0}; // spread on X axis
-            RigidBody *p = new RigidBody(pos, 0.5f, 70.0f, false, teamColor);
-            players[i].actor=p;
-            world->AddBody(p);
+            Vector3 pos = {i - 5.0f, 1.5f, 0}; 
+            if(isAI) pos.z *= -1.0f;
+            if(!isAI) {
+                world->bodies[i+1] = RigidBody(pos, 0.5f, 70.0f, false, teamColor);
+                players[i].actor = &world->bodies[i+1];
+            } else {
+                world->bodies[i+12] = RigidBody(pos, 0.5f, 70.0f, false, teamColor);
+                players[i].actor = &world->bodies[i+12];
+            }
         }
         if (!isAI) activeController = new PlayerController();
         else {
@@ -56,13 +70,6 @@ public:
                 aiControllers[i]=(new AIController(ball));
         }        
     }
-
-    ~Team() {       
-        for (int i = 0; i < 11; i++) {
-            world->removeBody(players[i].actor);
-        }
-    }
-
 
     void SelectPlayerByMouse(const Camera3D &cam)
     {

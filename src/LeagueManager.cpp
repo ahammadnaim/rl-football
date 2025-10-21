@@ -9,7 +9,7 @@ mt19937 gen(rd());
 uniform_real_distribution<> randomRating(5.0, 9.5);
 uniform_int_distribution<> randomScore(0, 4);
 
-
+using namespace std;
 
 Club::Club() {}
 Club::Club(string cName) : name(cName) {}

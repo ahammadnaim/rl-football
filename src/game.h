@@ -12,9 +12,9 @@ private:
     PhysicsWorld world;
     sky _sky;
 
-    RigidBody ball;
-    Team enemyTeam = Team(RED, &world, &ball, true);
-    Team myTeam = Team(BLUE, &world, &ball);
+    RigidBody* ball;
+    Team enemyTeam = Team(RED, &world, ball, true);
+    Team myTeam = Team(BLUE, &world, ball);
     TeamSelectionMenu *teamSelection = nullptr;
     LeagueManagerMenu *leagueManager = nullptr;
 
@@ -27,14 +27,15 @@ private:
     bool isSelectingClub = true;
     bool matchActive = false;
     bool matchEnded = false;
-    std::string matchWinner;              // "Player", "Enemy" or "Draw"
+    Club* matchWinner;              // "Player", "Enemy" or "Draw"
 
     int scorePlayer = 0;
     int scoreEnemy = 0;
 
 public:
-    Game() : world(-9.8f, 0.6f, 0.94f),
-             ball({0, 2, 0}, 0.3f, 0.43f, false, WHITE)
+    Club* playerClub = nullptr;
+    Club* enemyClub = nullptr;
+    Game() : world(-9.8f, 0.6f, 0.94f)
     {
         cam.position = {0, 8, 16};
         cam.target = {0, 0, 0};
@@ -43,7 +44,8 @@ public:
         cam.projection = CAMERA_PERSPECTIVE;
 
         world.AddPlane({0, 1, 0}, 0.0f, GREEN);
-        world.AddBody(&ball);
+        world.bodies[0] = RigidBody({0, 2, 0}, 0.3f, 0.43f, false, WHITE);
+        ball = &world.bodies[0];
 
         // --- Field boundaries ---
         // Adjust these to match your field size
@@ -62,8 +64,8 @@ public:
 
     void ResetBall()
     {
-        ball.pos = {0, 2, 0};
-        ball.vel = {0, 0, 0};
+        ball->pos = {0, 2, 0};
+        ball->vel = {0, 0, 0};
     }
 
     void StartMatch()
@@ -73,17 +75,13 @@ public:
         matchTimeLeft = float(matchDurationSeconds);
         matchActive = true;
         matchEnded = false;
-        matchWinner.clear();
+        matchWinner = nullptr;
         ResetBall();
     }
 
-    void EndMatch(const std::string &winner)
+    void EndMatch(Club *winner)
     {
-        matchActive = false;
-        matchEnded = true;
-        matchWinner = winner;
-        // If a LeagueManager was used it could be notified here, e.g.:
-        // if (leagueManager) leagueManager->RecordResult(winner, scorePlayer, scoreEnemy);
+        winner->updateClubStats(scorePlayer, scoreEnemy);
     }
 
     void HandleInput()
@@ -96,32 +94,33 @@ public:
         {
             StartMatch();
         }
+        myTeam.UpdateCamera(cam);
     }
 
     void CheckGoals()
     {
         if (!matchActive) return;
 
-        if (fabs(ball.pos.x - goalLeftCenter.x) < goalWidth &&
-            ball.pos.y < goalHeight &&
-            ball.pos.z < goalLeftCenter.z + 0.5f && ball.pos.z > goalLeftCenter.z - 0.5f)
+        if (fabs(ball->pos.x - goalLeftCenter.x) < goalWidth &&
+            ball->pos.y < goalHeight &&
+            ball->pos.z < goalLeftCenter.z + 0.5f && ball->pos.z > goalLeftCenter.z - 0.5f)
         {
             scorePlayer++;
             ResetBall();
             if (scorePlayer >= winningScore)
             {
-                EndMatch("Player");
+                EndMatch(playerClub);
             }
         }
-        if (fabs(ball.pos.x - goalRightCenter.x) < goalWidth &&
-            ball.pos.y < goalHeight &&
-            ball.pos.z < goalRightCenter.z + 0.5f && ball.pos.z > goalRightCenter.z - 0.5f)
+        if (fabs(ball->pos.x - goalRightCenter.x) < goalWidth &&
+            ball->pos.y < goalHeight &&
+            ball->pos.z < goalRightCenter.z + 0.5f && ball->pos.z > goalRightCenter.z - 0.5f)
         {
             scoreEnemy++;
             ResetBall();
             if (scoreEnemy >= winningScore)
             {
-                EndMatch("Enemy");
+                EndMatch(enemyClub);
             }
         }
     }
@@ -156,8 +155,8 @@ public:
                 std::vector<Player *> team1Players = teamSelection->GetTeam1Players();
                 std::vector<Player *> team2Players = teamSelection->GetTeam2Players();
 
-                myTeam = Team(BLUE, &world, &ball, team1Players, false);
-                enemyTeam = Team(RED, &world, &ball, team2Players, true);
+                myTeam = Team(BLUE, &world, ball, team1Players, false);
+                enemyTeam = Team(RED, &world, ball, team2Players, true);
 
                 delete teamSelection;
                 teamSelection = nullptr;
@@ -177,9 +176,9 @@ public:
             if (matchTimeLeft <= 0.0f)
             {
                 // time expired -> decide winner by score
-                if (scorePlayer > scoreEnemy) EndMatch("Player");
-                else if (scoreEnemy > scorePlayer) EndMatch("Enemy");
-                else EndMatch("Draw");
+                if (scorePlayer > scoreEnemy) EndMatch(playerClub);
+                else if (scoreEnemy > scorePlayer) EndMatch(enemyClub);
+                else EndMatch(nullptr);
             }
         }
 
@@ -187,9 +186,9 @@ public:
         enemyTeam.Update(dt);
         world.Step(dt);
         const float oobMargin = 1.0f; // allow small overlap before resetting
-        if (fabs(ball.pos.x) > fieldHalfWidth + oobMargin ||
-        fabs(ball.pos.z) > fieldHalfLength + oobMargin ||
-        ball.pos.y < -5.0f) 
+        if (fabs(ball->pos.x) > fieldHalfWidth + oobMargin ||
+        fabs(ball->pos.z) > fieldHalfLength + oobMargin ||
+        ball->pos.y < -5.0f) 
         {
             ResetBall();
         }
@@ -243,7 +242,7 @@ public:
         if (matchActive)
             DrawText("WASD to move, SPACE to kick", 20, 80, 20, DARKGRAY);
         else if (matchEnded)
-            DrawText(TextFormat("Match ended: %s  (Press R to restart)", matchWinner.c_str()), 20, 80, 20, DARKGRAY);
+            DrawText(TextFormat("Match ended: %s  (Press R to restart)", matchWinner->getName().c_str()), 20, 80, 20, DARKGRAY);
 
         EndDrawing();
     }
